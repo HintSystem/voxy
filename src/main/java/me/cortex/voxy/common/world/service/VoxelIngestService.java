@@ -11,6 +11,8 @@ import me.cortex.voxy.common.world.WorldEngine;
 import me.cortex.voxy.common.world.WorldUpdater;
 import me.cortex.voxy.commonImpl.VoxyCommon;
 import me.cortex.voxy.commonImpl.WorldIdentifier;
+import me.cortex.voxy.commonImpl.abyss.AbyssLightZoneManager;
+import me.cortex.voxy.commonImpl.abyss.AbyssUtil;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -58,33 +60,21 @@ public class VoxelIngestService {
 
     @NotNull
     private static ILightingSupplier getLightingSupplier(IngestSection task) {
-        ILightingSupplier supplier = (x,y,z) -> (byte) 0;
         var sla = task.skyLight;
         var bla = task.blockLight;
-        boolean sl = sla != null && !sla.isEmpty();
+        boolean sl = sla != null && !sla.isEmpty() && !AbyssUtil.isDeepSection(task.cx << 4);
         boolean bl = bla != null && !bla.isEmpty();
-        if (sl || bl) {
-            if (sl && bl) {
-                supplier = (x,y,z)-> {
-                    int block = Math.min(15,bla.get(x, y, z));
-                    int sky = Math.min(15,sla.get(x, y, z));
-                    return (byte) (sky|(block<<4));
-                };
-            } else if (bl) {
-                supplier = (x,y,z)-> {
-                    int block = Math.min(15,bla.get(x, y, z));
-                    int sky = 0;
-                    return (byte) (sky|(block<<4));
-                };
-            } else {
-                supplier = (x,y,z)-> {
-                    int block = 0;
-                    int sky = Math.min(15,sla.get(x, y, z));
-                    return (byte) (sky|(block<<4));
-                };
+        int baseX = task.cx << 4;
+        int baseY = task.cy << 4;
+        int baseZ = task.cz << 4;
+        return (x, y, z) -> {
+            int block = bl ? Math.min(15, bla.get(x, y, z)) : 0;
+            int sky = AbyssLightZoneManager.getZoneLightLevel(baseX + x, baseY + y, baseZ + z);
+            if (sky == -1) {
+                sky = sl ? Math.min(15, sla.get(x, y, z)) : 0;
             }
-        }
-        return supplier;
+            return (byte) (sky | (block << 4));
+        };
     }
 
     private static boolean shouldIngestSection(LevelChunkSection section, int cx, int cy, int cz) {

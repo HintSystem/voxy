@@ -12,6 +12,8 @@ import me.cortex.voxy.common.voxelization.WorldConversionFactory;
 import me.cortex.voxy.common.voxelization.WorldVoxilizedSectionMipper;
 import me.cortex.voxy.common.world.WorldEngine;
 import me.cortex.voxy.common.world.WorldUpdater;
+import me.cortex.voxy.commonImpl.abyss.AbyssLightZoneManager;
+import me.cortex.voxy.commonImpl.abyss.AbyssUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -515,12 +517,16 @@ public class WorldImporter implements IDataImporter {
                 biomes,
                 (bx, by, bz) -> {
                     int block = 0;
-                    int sky = 0;
                     if (blockLight != null) {
                         block = blockLight.get(bx, by, bz);
                     }
-                    if (skyLight != null) {
-                        sky = skyLight.get(bx, by, bz);
+                    int sky = AbyssLightZoneManager.getZoneLightLevel((x << 4) + bx, (y << 4) + by, (z << 4) + bz);
+                    if (sky == -1) {
+                        if (AbyssUtil.isDeepSection(x << 4)) {
+                            sky = 1;
+                        } else if (skyLight != null) {
+                            sky = skyLight.get(bx, by, bz);
+                        }
                     }
                     return (byte) (sky|(block<<4));
                 }

@@ -16,6 +16,7 @@ import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.storage.LevelResource;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class VoxyClientInstance extends VoxyInstance {
@@ -66,7 +67,7 @@ public class VoxyClientInstance extends VoxyInstance {
     @Override
     protected SectionStorage createStorage(WorldIdentifier identifier) {
         var ctx = new ConfigBuildCtx();
-        ctx.setProperty(ConfigBuildCtx.BASE_SAVE_PATH, this.basePath.toString());
+        ctx.setProperty(ConfigBuildCtx.BASE_SAVE_PATH, getSharedOrOwnBasePath().toString());
         ctx.setProperty(ConfigBuildCtx.WORLD_IDENTIFIER, identifier.getWorldId());
         ctx.setProperty(ConfigBuildCtx.PLAYER_UUID, Minecraft.getInstance().getUser().getProfileId().toString().replace(':','-'));
         ctx.pushPath(ConfigBuildCtx.DEFAULT_STORAGE_PATH);
@@ -75,6 +76,15 @@ public class VoxyClientInstance extends VoxyInstance {
 
     public Path getStorageBasePath() {
         return this.basePath;
+    }
+
+    // Lets every subdomain of a server share one LoD folder, e.g. play.example.com and lobby.example.com both use saves/example.com when that folder exists
+    private Path getSharedOrOwnBasePath() {
+        var name = this.basePath.getFileName().toString();
+        int dot = name.indexOf('.');
+        if (dot == -1) return this.basePath;
+        var shared = this.basePath.resolveSibling(name.substring(dot + 1));
+        return Files.isDirectory(shared) ? shared : this.basePath;
     }
 
     @Override

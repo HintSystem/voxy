@@ -10,6 +10,7 @@ import me.cortex.voxy.client.core.IVoxyRenderSystemHolder;
 import me.cortex.voxy.common.DebugUtils;
 import me.cortex.voxy.commonImpl.VoxyCommon;
 import me.cortex.voxy.commonImpl.WorldIdentifier;
+import me.cortex.voxy.commonImpl.abyss.AbyssLightZoneManager;
 import me.cortex.voxy.commonImpl.importers.DHImporter;
 import me.cortex.voxy.commonImpl.importers.WorldImporter;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -88,6 +89,7 @@ public class VoxyCommands {
 
         VoxyCommon.shutdownInstance();
         System.gc();
+        AbyssLightZoneManager.loadConfig();
         VoxyCommon.createInstance();
 
         var r = Minecraft.getInstance().levelExtractor;

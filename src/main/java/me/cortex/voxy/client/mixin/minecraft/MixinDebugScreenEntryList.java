@@ -1,6 +1,7 @@
 package me.cortex.voxy.client.mixin.minecraft;
 
 import me.cortex.voxy.client.DebugEntries;
+import me.cortex.voxy.client.VoxyAbyssDebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.resources.Identifier;
@@ -29,6 +30,9 @@ public abstract class MixinDebugScreenEntryList {
             var id = Identifier.fromNamespaceAndPath("voxy", "version");
             if (!this.currentlyEnabled.contains(id)) {
                 this.currentlyEnabled.add(id);
+            }
+            if (!this.currentlyEnabled.contains(VoxyAbyssDebugScreenEntry.ID)) {
+                this.currentlyEnabled.add(VoxyAbyssDebugScreenEntry.ID);
             }
         }
 

@@ -38,6 +38,7 @@ public class DebugEntries {
         });
 
         DebugScreenEntries.register(Identifier.fromNamespaceAndPath("voxy","debug"), new VoxyDebugScreenEntry());
+        DebugScreenEntries.register(VoxyAbyssDebugScreenEntry.ID, new VoxyAbyssDebugScreenEntry());
 
         DebugScreenEntries.register(GPU_DEBUG, new DebugScreenEntry() {
             @Override

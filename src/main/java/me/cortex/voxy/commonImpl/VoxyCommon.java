@@ -90,5 +90,5 @@ public class VoxyCommon implements ModInitializer {
         return FACTORY != null;
     }
 
-    public static final boolean IS_MINE_IN_ABYSS = false;
+    public static final boolean IS_MINE_IN_ABYSS = true;
 }
