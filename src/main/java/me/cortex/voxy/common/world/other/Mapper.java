@@ -373,6 +373,7 @@ public class Mapper {
             try {
                 var serialized = new CompoundTag();
                 serialized.putInt("id", this.id);
+                serialized.putInt("data_version", SharedConstants.getCurrentVersion().dataVersion().version());
                 serialized.put("block_state", BlockState.CODEC.encodeStart(NbtOps.INSTANCE, this.state).result().get());
                 var out = new ByteArrayOutputStream();
                 NbtIo.writeCompressed(serialized, out);
@@ -381,6 +382,8 @@ public class Mapper {
                 throw new RuntimeException(e);
             }
         }
+
+        private static final int DATA_VERSION_1_21_11 = 4671;
 
         public static StateEntry deserialize(int id, byte[] data, boolean[] forceResave) {
             try {
@@ -393,7 +396,10 @@ public class Mapper {
                 var state = BlockState.CODEC.parse(NbtOps.INSTANCE, bsc);
                 if (state.isError()) {
                     Logger.info("Could not decode blockstate, attempting fixes, error: "+ state.error().get().message());
-                    bsc = (CompoundTag) DataFixers.getDataFixer().update(References.BLOCK_STATE, new Dynamic<>(NbtOps.INSTANCE,bsc),0, SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
+                    // Entries written before the data version was stored came from 1.21.11 or earlier and already use modern state names,
+                    // fixing from version 0 would run every legacy fix on them and collapse wall, door and redstone wire states
+                    int fromVersion = compound.getIntOr("data_version", DATA_VERSION_1_21_11);
+                    bsc = (CompoundTag) DataFixers.getDataFixer().update(References.BLOCK_STATE, new Dynamic<>(NbtOps.INSTANCE,bsc), fromVersion, SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
                     state = BlockState.CODEC.parse(NbtOps.INSTANCE, bsc);
                     if (state.isError()) {
                         Logger.error("Could not decode blockstate setting to air. id:" + id + " error: " + state.error().get().message());
