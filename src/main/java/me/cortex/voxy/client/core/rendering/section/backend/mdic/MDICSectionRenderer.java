@@ -366,7 +366,9 @@ public class MDICSectionRenderer extends AbstractSectionRenderer<MDICViewport, B
     public void renderTemporal(MDICViewport viewport) {
         if (this.geometryManager.getSectionCount() == 0) return;
         //Render temporal
-        this.renderTerrain(viewport, TEMPORAL_OFFSET*5*4, 4*5, Math.min(this.geometryManager.getSectionCount(), TEMPORAL_DRAW_COUNT));
+        //cmdgen emits up to 7 commands per section, so bounding by the section count truncates the draw
+        // and newly visible sections go missing for a frame
+        this.renderTerrain(viewport, TEMPORAL_OFFSET*5*4, 4*5, Math.min((int)(this.geometryManager.getSectionCount()*4.4+128), TEMPORAL_DRAW_COUNT));
     }
 
     @Override

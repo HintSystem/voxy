@@ -42,6 +42,7 @@ bool checkPointInView(vec4 point) {
 vec3 _minBB = vec3(0.0f);
 vec3 _maxBB = vec3(0.0f);
 bool _frustumCulled = false;
+bool _crossesCameraPlane = false;
 
 float _screenSize = 0.0f;
 
@@ -83,6 +84,17 @@ void setupScreenspace(in UnpackedNode node) {
     vec4 P110 = Axis[1] + P100;
     vec4 P011 = Axis[1] + P001;
     vec4 P111 = Axis[1] + P101;
+
+    //Corners at or behind the eye have w<=0, which makes the perspective divide flip their sign and turns both the
+    // screenspace aabb and the area estimate into garbage. Such a node wraps the camera so it must never be hiz
+    // culled and must always be decended into
+    _crossesCameraPlane = min(min(min(P000.w, P100.w), min(P001.w, P101.w)),
+                              min(min(P010.w, P110.w), min(P011.w, P111.w))) <= 0.0f;
+    if (_crossesCameraPlane) {
+        _minBB = vec3(0.0f);
+        _maxBB = vec3(1.0f);
+        return;
+    }
 
     //vec4 P000 = MVP * vec4(basePos, 1);
     //vec4 P100 = MVP * vec4(basePos+vec3(1,0,0)*(32<<node.lodLevel), 1);
@@ -152,6 +164,8 @@ bool outsideFrustum() {
 bool isCulledByHiz() {
     //if (node22.lodLevel!=0) return false;
 
+    if (_crossesCameraPlane) return false;
+
     //Things start breaking down if the area is the entire scree, no idea why, just abort if we hit this case
     //if ((maxBB.xy-minBB.xy)==vec2(1.0f)) return false;
     if (any(lessThan(abs(_maxBB.xy-_minBB.xy-vec2(1.0f)), vec2(0.000001f)))) return false;
@@ -193,6 +207,6 @@ bool isCulledByHiz() {
 
 //Returns if we should decend into its children or not
 bool shouldDecend() {
-    return _screenSize > minSSS;
+    return _crossesCameraPlane || (_screenSize > minSSS);
 }
 
