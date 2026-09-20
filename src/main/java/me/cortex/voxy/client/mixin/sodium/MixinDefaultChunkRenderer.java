@@ -42,7 +42,10 @@ public abstract class MixinDefaultChunkRenderer extends ShaderChunkRenderer {
         }
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer;end(Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/TerrainRenderPass;)V", shift = At.Shift.BEFORE))
+    //Must be RETURN rather than the end() call: render() bails out early on !shouldDraw[pass], so a pass with
+    //nothing to draw never reaches begin()/end() and an injection there silently drops the whole LoD frame.
+    //Both return paths land after the solid pass has drawn, which is the ordering voxy needs
+    @Inject(method = "render", at = @At("RETURN"))
     private void voxy$injectRender(ChunkRenderMatrices matrices, ChunkRenderListIterable renderLists, TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters, boolean indexedRenderingEnabled, RenderPass pass, GpuSampler terrainSampler, GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo, OitStage stage, CallbackInfo ci) {
         this.doRender(matrices, renderPass, camera, parameters);
     }
