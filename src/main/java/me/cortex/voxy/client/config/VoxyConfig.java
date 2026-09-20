@@ -36,6 +36,8 @@ public class VoxyConfig {
     public String fogMode;
     public boolean dontUseSodiumBuilderThreads = false;
     public String ssaoMode;
+    //False colours voxy's depth attachment instead of compositing it, see blit_texture_depth_cutout.frag
+    public boolean depthDebugView = false;
 
     public SSAO.SSAOMode getSSAOMode() {
         var DEFAULT = SSAO.SSAOMode.AUTO;

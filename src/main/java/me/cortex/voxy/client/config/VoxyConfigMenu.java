@@ -136,6 +136,12 @@ public class VoxyConfigMenu implements ConfigEntryPoint {
                                         .setNameProvider(c->Component.translatable("voxy.config.general.ssao_mode."+c.name().toLowerCase(Locale.ROOT)))
                                         .setImpact(OptionImpact.MEDIUM)//TODO make it on igpus this is high
                                         .setPostChangeFlags(RENDER_RELOAD)
+                        ).setEnablerInherit(s->!IrisUtil.irisShadersEnabledInConfig(), ConfigState.UPDATE_ON_REBUILD),
+                        new Group(
+                                new BoolOption(
+                                        "voxy:depth_debug_view",
+                                        Component.translatable("voxy.config.general.depth_debug_view"),
+                                        ()->CFG.depthDebugView, v->CFG.depthDebugView=v)
                         ).setEnablerInherit(s->!IrisUtil.irisShadersEnabledInConfig(), ConfigState.UPDATE_ON_REBUILD)
                 ).setEnablerAND("voxy:enabled", "voxy:rendering"));
 

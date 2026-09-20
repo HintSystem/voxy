@@ -13,6 +13,7 @@ layout(location = 5) uniform vec4 fogColour;
 #ifdef HAS_FADE
 layout(location = 6) uniform vec4 fadeParams;
 #endif
+layout(location = 7) uniform int depthDebugView;
 #endif
 
 #import <voxy:util/depthutils.glsl>
@@ -32,6 +33,17 @@ float projDepth(vec3 pos) {
 
 void main() {
     float depth = texture(depthTex, UV.xy).r;
+
+    #ifdef EMIT_COLOUR
+    if (depthDebugView != 0) {
+        //False colour of voxy's own depth attachment, sampled before any of the composite discards
+        //blue: nothing was rasterized, red: masked out for vanilla, green: voxy geometry is present
+        gl_FragDepth = NEAR;
+        colour = vec4(depth == NEAR, depth != FAR && depth != NEAR, depth == FAR, 1);
+        return;
+    }
+    #endif
+
     if (depth == 0.0f || depth == 1.0f) {
         discard;
     }

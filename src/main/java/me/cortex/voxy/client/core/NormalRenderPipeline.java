@@ -93,6 +93,7 @@ public class NormalRenderPipeline extends AbstractRenderPipeline {
     @Override
     protected void finish(Viewport<?> viewport, int sourceDepthTexture, int outputFramebuffer, int srcWidth, int srcHeight) {
         this.finalBlit.bind();
+        glUniform1i(7, VoxyConfig.CONFIG.depthDebugView?1:0);
         boolean fogCoversAllRendering = viewport.fogParameters.environmentalEnd()<VoxyRenderSystem.getVanillaRenderDistance();
 
         if (this.fogMode.hasFog) {

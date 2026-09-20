@@ -37,5 +37,8 @@
   "voxy.config.general.ssao_mode.auto": "Auto",
   "voxy.config.general.ssao_mode.basic": "Basic",
   "voxy.config.general.ssao_mode.better": "Better",
-  "voxy.config.general.ssao_mode.best": "Best"
+  "voxy.config.general.ssao_mode.best": "Best",
+
+  "voxy.config.general.depth_debug_view": "Depth debug view",
+  "voxy.config.general.depth_debug_view.tooltip": "Replaces the world with a false colour view of voxys depth buffer, green where voxy geometry was rendered, red where the pixel is masked out for vanilla and blue where nothing was rendered"
 }

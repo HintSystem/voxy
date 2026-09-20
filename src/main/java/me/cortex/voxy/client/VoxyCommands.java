@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import me.cortex.voxy.client.config.VoxyConfig;
 import me.cortex.voxy.client.core.IVoxyRenderSystemHolder;
 import me.cortex.voxy.common.DebugUtils;
 import me.cortex.voxy.commonImpl.VoxyCommon;
@@ -66,6 +67,11 @@ public class VoxyCommands {
                         .executes(ctx->verifyTLNs(ctx, false))
                         .then(ClientCommands.argument("attemptRepair", BoolArgumentType.bool())
                                 .executes(ctx->verifyTLNs(ctx, BoolArgumentType.getBool(ctx, "attemptRepair"))))
+                )
+                .then(ClientCommands.literal("depthView")
+                        .executes(ctx->setDepthDebugView(ctx, !VoxyConfig.CONFIG.depthDebugView))
+                        .then(ClientCommands.argument("enabled", BoolArgumentType.bool())
+                                .executes(ctx->setDepthDebugView(ctx, BoolArgumentType.getBool(ctx, "enabled"))))
                 );
 
         return ClientCommands.literal("voxy")//.requires((ctx)-> VoxyCommon.getInstance() != null)
@@ -73,6 +79,15 @@ public class VoxyCommands {
                         .executes(VoxyCommands::reloadInstance))
                 .then(imports)
                 .then(debug);
+    }
+
+    private static int setDepthDebugView(CommandContext<FabricClientCommandSource> ctx, boolean enabled) {
+        VoxyConfig.CONFIG.depthDebugView = enabled;
+        VoxyConfig.CONFIG.save();
+        ctx.getSource().sendFeedback(Component.literal(enabled
+                ? "Voxy depth debug view on, green: voxy geometry, red: masked for vanilla, blue: nothing rasterized"
+                : "Voxy depth debug view off"));
+        return 0;
     }
 
     private static int reloadInstance(CommandContext<FabricClientCommandSource> ctx) {
