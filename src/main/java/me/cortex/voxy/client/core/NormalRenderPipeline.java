@@ -94,7 +94,6 @@ public class NormalRenderPipeline extends AbstractRenderPipeline {
     protected void finish(Viewport<?> viewport, int sourceDepthTexture, int outputFramebuffer, int srcWidth, int srcHeight) {
         this.finalBlit.bind();
         glUniform1i(7, VoxyConfig.CONFIG.depthDebugView?1:0);
-        boolean fogCoversAllRendering = viewport.fogParameters.environmentalEnd()<VoxyRenderSystem.getVanillaRenderDistance();
 
         if (this.fogMode.hasFog) {
             float start = viewport.fogParameters.environmentalStart();
@@ -119,23 +118,21 @@ public class NormalRenderPipeline extends AbstractRenderPipeline {
             float start = Math.max(vanillaRd, rd*0.9f);//start at 90% of the render distance (10% fade distance)
             float end = Math.max(vanillaRd, rd);
 
-            float scale = 1.0f/(end-start);
-            glUniform4f(6, MODE, (-start)*scale, scale, 0);
+            if (end-start < 1) {//a zero width fade makes scale infinite, which turns the fade into a NaN alpha
+                glUniform4f(6, 0, 0, 0, 0);
+            } else {
+                float scale = 1.0f/(end-start);
+                glUniform4f(6, MODE, (-start)*scale, scale, 0);
+            }
         }
 
         glBindTextureUnit(3, this.colourSSAOTex.id);
 
         //Do alpha blending
-        //Unbelievably jank hack, only blit out to the framebuffer if we are rendering fog
-        if (!fogCoversAllRendering) {
-            glEnable(GL_BLEND);
-            glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-            AbstractRenderPipeline.transformBlitDepth(this.finalBlit, this.fb.getDepthTex().id, outputFramebuffer, viewport, new Matrix4f(viewport.vanillaProjection).mul(viewport.modelView));
-            glDisable(GL_BLEND);
-        } else {
-            glDisable(GL_STENCIL_TEST);
-            glDisable(GL_DEPTH_TEST);
-        }
+        glEnable(GL_BLEND);
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        AbstractRenderPipeline.transformBlitDepth(this.finalBlit, this.fb.getDepthTex().id, outputFramebuffer, viewport, new Matrix4f(viewport.vanillaProjection).mul(viewport.modelView));
+        glDisable(GL_BLEND);
         //glBlitNamedFramebuffer(this.fbSSAO.id, sourceFrameBuffer, 0,0, viewport.width, viewport.height, 0,0, viewport.width, viewport.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
 
