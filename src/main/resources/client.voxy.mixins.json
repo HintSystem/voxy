@@ -20,6 +20,7 @@
     "minecraft.MixinClientLevel",
     "minecraft.MixinDebugScreenEntryList",
     "minecraft.MixinFogRenderer",
+    "minecraft.MixinGui",
     "minecraft.MixinLevelExtractor",
     "minecraft.MixinLevelRenderer",
     "minecraft.MixinRenderSystem",

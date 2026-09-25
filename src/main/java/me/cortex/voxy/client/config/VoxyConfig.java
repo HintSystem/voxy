@@ -39,6 +39,8 @@ public class VoxyConfig {
     //False colours voxy's depth attachment instead of compositing it, see blit_texture_depth_cutout.frag
     public boolean depthDebugView = false;
 
+    public boolean skipMiaSetupWarning = false;
+
     public SSAO.SSAOMode getSSAOMode() {
         var DEFAULT = SSAO.SSAOMode.AUTO;
         if (this.ssaoMode == null) return DEFAULT;

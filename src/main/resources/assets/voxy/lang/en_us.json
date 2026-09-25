@@ -1,4 +1,13 @@
 {
+  "voxy_mia.modpack_setup.title": "Mine in Abyss Modpack §cSetup §lREQUIRED!",
+  "voxy_mia.modpack_setup.message": "To see the entire abyss at once, you §omust§r complete the setup.\n\nDownload the voxy LODs and read all of the steps in the guide.",
+  "voxy_mia.modpack_setup.status": "Current status:",
+  "voxy_mia.modpack_setup.status.not_started": "Setup guide not opened",
+  "voxy_mia.modpack_setup.status.incomplete": "Setup not completed",
+  "voxy_mia.modpack_setup.status.completed": "Setup completed successfully",
+  "voxy_mia.modpack_setup.action": "Open setup guide in browser?",
+  "voxy_mia.modpack_setup.open_folder": "Open Modpack Folder",
+
   "voxy.config.title": "Voxy",
 
   "voxy.config.general": "General",
